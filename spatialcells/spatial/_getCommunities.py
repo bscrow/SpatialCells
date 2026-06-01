@@ -35,8 +35,8 @@ def getCommunities(
     X = adata_tmp.obs[["X_centroid", "Y_centroid"]].to_numpy()
     db = DBSCAN(eps=eps, min_samples=min_samples, algorithm="kd_tree").fit(X)
 
-    # assign labels
-    labels = db.labels_
+    # assign labels (copy so core_only=True doesn't mutate db.labels_ in place)
+    labels = db.labels_.copy()
     adata.obs[newcolumn] = -2
     if core_only:
         core_samples_mask = np.zeros_like(labels, dtype=bool)

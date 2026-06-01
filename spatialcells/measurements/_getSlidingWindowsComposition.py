@@ -34,8 +34,9 @@ def getSlidingWindowsComposition(
     if obs.empty:
         return pd.DataFrame()
 
-    minx = int(obs["X_centroid"].min())
-    miny = int(obs["Y_centroid"].min())
+    # floor on min so negative-coord cells aren't truncated above their value
+    minx = int(np.floor(obs["X_centroid"].min()))
+    miny = int(np.floor(obs["Y_centroid"].min()))
     maxx = int(obs["X_centroid"].max())
     maxy = int(obs["Y_centroid"].max())
 

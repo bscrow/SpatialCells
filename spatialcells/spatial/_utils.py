@@ -3,7 +3,7 @@ import numpy as np
 import shapely
 from shapely.geometry import Polygon, MultiPolygon
 from scipy.spatial import Delaunay
-from collections import defaultdict
+from collections import defaultdict, deque
 
 
 def getAlphaShapes(points, alpha, debug=False):
@@ -59,9 +59,9 @@ def _bfsGetShortestRing(edge_dict, start_point):
     :param start_point: the starting point of the ring
     :returns: a list of points representing the shortest ring
     """
-    bfs_queue = [(start_point, [start_point])]
-    while len(bfs_queue) > 0:
-        cur_point, path = bfs_queue.pop(0)
+    bfs_queue = deque([(start_point, [start_point])])
+    while bfs_queue:
+        cur_point, path = bfs_queue.popleft()
         if cur_point == start_point and len(path) > 2:  # found ring
             return path[:-1]
         for neighbor in edge_dict[cur_point]:

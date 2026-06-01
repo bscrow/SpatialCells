@@ -1,6 +1,5 @@
 import pandas as pd
-from shapely.geometry import MultiPoint
-from tqdm import tqdm
+import shapely
 from ._utils import *
 
 
@@ -26,12 +25,11 @@ def assignPointsToRegion(
         & (anndata.obs["Y_centroid"] <= maxy)
     )
     assign_subset = anndata.obs[condition][["X_centroid", "Y_centroid", assigncolumn]]
-    assign_coords = assign_subset[["X_centroid", "Y_centroid"]].to_numpy()
-    assign_points = MultiPoint(assign_coords)
-    assign_region = assign_subset[assigncolumn].to_list()
-    for i, point in tqdm(enumerate(assign_points.geoms)):
-        if multi_polygon.contains(point):
-            assign_region[i] = target
+    xs = assign_subset["X_centroid"].to_numpy()
+    ys = assign_subset["Y_centroid"].to_numpy()
+    inside = shapely.contains_xy(multi_polygon, xs, ys)
+    assign_region = assign_subset[assigncolumn].to_numpy(copy=True)
+    assign_region[inside] = target
     anndata.obs.loc[condition, assigncolumn] = assign_region
 
 

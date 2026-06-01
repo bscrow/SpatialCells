@@ -27,13 +27,9 @@ def getRegionDensity(
     area = getRegionArea(boundary, exclude_holes)
     if region_subset is None:
         region_subset = adata.obs[region_col].unique()
-    else:
-        region_subset = region_subset
-    adata = adata.copy()
-    adata.obs["All"] = "All cells"
+    obs_region = adata.obs[adata.obs[region_col].isin(region_subset)]
     if len(phenotype_col) == 0:
+        # match the prior output shape without deep-copying adata
+        obs_region = obs_region.assign(All="All cells")
         phenotype_col = ["All"]
-    return (
-        adata.obs[adata.obs[region_col].isin(region_subset)].value_counts(phenotype_col)
-        / area
-    )
+    return obs_region.value_counts(phenotype_col) / area

@@ -1,8 +1,6 @@
 import shapely
-from shapely.geometry import Point, MultiPoint
 import numpy as np
 import pandas as pd
-from tqdm import tqdm
 
 
 def getDistanceFromObject(
@@ -38,10 +36,8 @@ def getDistanceFromObject(
     if region_subset is None:
         region_subset = adata.obs[region_col].unique()
     region_obs = adata.obs.loc[adata.obs[region_col].isin(region_subset), :]
-    points = MultiPoint(region_obs[[x, y]].to_numpy())
-    dists = []
-    for i, pt in tqdm(enumerate(points.geoms)):
-        dists.append(Point(pt).distance(object))
+    points = shapely.points(region_obs[[x, y]].to_numpy())
+    dists = shapely.distance(points, object)
     adata.obs[name] = np.nan
     adata.obs.loc[adata.obs[region_col].isin(region_subset), name] = dists
     if binned:
